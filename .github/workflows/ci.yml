@@ -1,0 +1,44 @@
+name: DataClean AI CI
+
+on:
+  push:
+    branches: [main, devops-setup]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build Docker image
+        run: docker build -t dataclean-ai:ci .
+
+      - name: Run automated tests
+        run: docker run --rm dataclean-ai:ci python -m unittest discover -s tests -v
+
+      - name: Start application
+        run: docker run -d --name dataclean-ci -p 127.0.0.1:8501:8501 dataclean-ai:ci
+
+      - name: Verify application health
+        run: |
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8501/_stcore/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs dataclean-ci
+          exit 1
+
+      - name: Clean up
+        if: always()
+        run: docker rm -f dataclean-ci || true
