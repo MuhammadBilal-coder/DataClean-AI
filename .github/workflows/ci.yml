@@ -1,4 +1,4 @@
-name: DataClean AI CI
+name: DataClean AI CI-CD
 
 on:
   push:
@@ -9,13 +9,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: dataclean-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  build-and-test:
+  build-test-publish:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source code
-        uses: actions/checkout@v7
+      - name: Checkout code
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
 
@@ -39,6 +43,17 @@ jobs:
           docker logs dataclean-ci
           exit 1
 
-      - name: Clean up
+      - name: Publish Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/devops-setup'
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          echo "$DOCKERHUB_TOKEN" | docker login -u bilal1096 --password-stdin
+          docker tag dataclean-ai:ci bilal1096/dataclean-ai:$GITHUB_SHA
+          docker push bilal1096/dataclean-ai:$GITHUB_SHA
+          docker tag dataclean-ai:ci bilal1096/dataclean-ai:devops-latest
+          docker push bilal1096/dataclean-ai:devops-latest
+
+      - name: Cleanup
         if: always()
         run: docker rm -f dataclean-ci || true
