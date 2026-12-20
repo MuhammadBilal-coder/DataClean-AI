@@ -78,7 +78,7 @@ cached_detection = st.cache_data(detect_outliers)
 # DASHBOARD HEADER
 # ==========================================
 
-st.title("DataClean AI v2.0")
+st.title("DataClean AI")
 
 st.caption("Intelligent Data Preprocessing & Exploratory Analysis")
 
@@ -697,4 +697,3 @@ with evaluation:
                 "applied to make both raw and cleaned "
                 "uploaded files usable by the model."
             )
-
