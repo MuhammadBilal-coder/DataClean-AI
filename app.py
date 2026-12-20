@@ -30,7 +30,7 @@ from classification_evaluation import (
 # PAGE CONFIGURATION
 # ==========================================
 
-st.set_page_config(page_title="DataClean AI", layout="wide")
+st.set_page_config(page_title="DataClean AI by Bilal", layout="wide")
 
 apply_dashboard_style()
 
