@@ -30,7 +30,7 @@ from classification_evaluation import (
 # PAGE CONFIGURATION
 # ==========================================
 
-st.set_page_config(page_title="DataClean AI by Bilal", layout="wide")
+st.set_page_config(page_title="DataClean AI", layout="wide")
 
 apply_dashboard_style()
 
@@ -78,7 +78,7 @@ cached_detection = st.cache_data(detect_outliers)
 # DASHBOARD HEADER
 # ==========================================
 
-st.title("DataClean AI")
+st.title("DataClean AI by Bilal")
 
 st.caption("Intelligent Data Preprocessing & Exploratory Analysis")
 
