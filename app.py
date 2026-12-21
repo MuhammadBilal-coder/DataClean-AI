@@ -1,4 +1,4 @@
-import streamlit as st
+﻿import streamlit as st
 import pandas as pd
 
 from io import BytesIO
@@ -78,7 +78,7 @@ cached_detection = st.cache_data(detect_outliers)
 # DASHBOARD HEADER
 # ==========================================
 
-st.title("DataClean AI.")
+st.title("DataClean AI hello")
 
 st.caption("Intelligent Data Preprocessing & Exploratory Analysis")
 

@@ -1,0 +1,59 @@
+name: DataClean AI CI-CD
+
+on:
+  push:
+    branches: [main, devops-setup]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dataclean-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-test-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build Docker image
+        run: docker build -t dataclean-ai:ci .
+
+      - name: Run automated tests
+        run: docker run --rm dataclean-ai:ci python -m unittest discover -s tests -v
+
+      - name: Start application
+        run: docker run -d --name dataclean-ci -p 127.0.0.1:8501:8501 dataclean-ai:ci
+
+      - name: Verify application health
+        run: |
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8501/_stcore/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs dataclean-ci
+          exit 1
+
+      - name: Publish Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/devops-setup'
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          echo "$DOCKERHUB_TOKEN" | docker login -u bilal1096 --password-stdin
+          docker tag dataclean-ai:ci bilal1096/dataclean-ai:$GITHUB_SHA
+          docker push bilal1096/dataclean-ai:$GITHUB_SHA
+          docker tag dataclean-ai:ci bilal1096/dataclean-ai:devops-latest
+          docker push bilal1096/dataclean-ai:devops-latest
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f dataclean-ci || true
