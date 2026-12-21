@@ -78,7 +78,7 @@ cached_detection = st.cache_data(detect_outliers)
 # DASHBOARD HEADER
 # ==========================================
 
-st.title("DataClean AI by Bilal")
+st.title("DataClean AI hello")
 
 st.caption("Intelligent Data Preprocessing & Exploratory Analysis")
 
